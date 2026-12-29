@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      // Suppress Vite HMR WebSocket disconnect noise in AI Studio preview where HMR is disabled
+      (function () {
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e.reason;
+          var msg = r && (r.message || (typeof r === 'string' ? r : ''));
+          if (msg && msg.indexOf('WebSocket closed without opened') !== -1) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }, true);
+        window.addEventListener('error', function (e) {
+          var msg = e.message || '';
+          if (msg && msg.indexOf('WebSocket closed without opened') !== -1) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }, true);
+        var origError = console.error;
+        console.error = function () {
+          var args = Array.prototype.slice.call(arguments);
+          var joined = args.map(function (a) { return a instanceof Error ? a.message : String(a); }).join(' ');
+          if (joined.indexOf('WebSocket closed without opened') !== -1 || joined.indexOf('[vite] failed to connect to websocket') !== -1) {
+            return;
+          }
+          origError.apply(console, args);
+        };
+
+        // Complete Zoom Prevention (Display zoom na ho)
+        document.addEventListener('gesturestart', function (e) {
+          e.preventDefault();
+        }, { passive: false });
+        document.addEventListener('gesturechange', function (e) {
+          e.preventDefault();
+        }, { passive: false });
+        document.addEventListener('gestureend', function (e) {
+          e.preventDefault();
+        }, { passive: false });
+
+        // Prevent multi-touch pinch to zoom
+        document.addEventListener('touchstart', function (e) {
+          if (e.touches && e.touches.length > 1) {
+            e.preventDefault();
+          }
+        }, { passive: false });
+
+        // Prevent double-tap to zoom
+        var lastTouchEnd = 0;
+        document.addEventListener('touchend', function (e) {
+          var now = Date.now();
+          if (now - lastTouchEnd <= 320) {
+            var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+            if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+              e.preventDefault();
+            }
+          }
+          lastTouchEnd = now;
+        }, { passive: false });
+
+        // Prevent trackpad pinch zoom & Ctrl + mouse wheel zoom
+        document.addEventListener('wheel', function (e) {
+          if (e.ctrlKey) {
+            e.preventDefault();
+          }
+        }, { passive: false });
+
+        // Prevent Ctrl + +/-/0 zoom keys
+        document.addEventListener('keydown', function (e) {
+          if (e.ctrlKey || e.metaKey) {
+            if (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0') {
+              e.preventDefault();
+            }
+          }
+        });
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover"
+    />
+    <title>Chinki Party Live</title>
+    <meta
+      name="description"
+      content="Live voice party rooms, interactive music stage, real-time chat, reactions, and community polls."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="theme-color" content="#120434" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ChinkiLive" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+
+    <meta property="og:title" content="Chinki Party Live" />
+    <meta
+      property="og:description"
+      content="Live voice party rooms, interactive music stage, real-time chat, reactions, and community polls."
+    />
+    <meta property="og:site_name" content="Chinki Party Live" />
+    <meta property="og:image" content="/pwa-512x512.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Chinki Party Live" />
+    <meta
+      name="twitter:description"
+      content="Live voice party rooms, interactive music stage, real-time chat, reactions, and community polls."
+    />
+    <meta name="twitter:image" content="/pwa-512x512.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Chinki Party Live",
+        "alternateName": "ChinkiLive",
+        "applicationCategory": "SocialNetworkingApplication",
+        "operatingSystem": "Android, iOS, Windows, macOS, ChromeOS",
+        "description": "Live voice party rooms, interactive music stage, real-time chat, reactions, and community polls.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        }
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#121014] text-[#F8F6F4] antialiased selection:bg-[#F59E0B]/30 selection:text-[#F8F6F4]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
